@@ -3,25 +3,17 @@
  * Needs a database the owner role can recreate: TEST_MIGRATION_DATABASE_URL and TEST_DATABASE_URL
  * (the latter as surveylab_app). Skipped when they are not set.
  */
-import { Client, Pool } from 'pg';
+import { Pool } from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { migrate } from '../scripts/migrate';
 import { withContext } from '../src/db/context';
+import { appUrl, hasTestDb, resetDb } from './db';
 
-const ownerUrl = process.env.TEST_MIGRATION_DATABASE_URL;
-const appUrl = process.env.TEST_DATABASE_URL;
-const appPassword = appUrl ? decodeURIComponent(new URL(appUrl).password) : '';
-
-describe.skipIf(!ownerUrl || !appUrl)('row-level security', () => {
+describe.skipIf(!hasTestDb)('row-level security', () => {
   let pool: Pool;
   const ids: Record<string, string> = {};
 
   beforeAll(async () => {
-    const owner = new Client({ connectionString: ownerUrl });
-    await owner.connect();
-    await owner.query('DROP SCHEMA public CASCADE; CREATE SCHEMA public;');
-    await owner.end();
-    await migrate(ownerUrl!, appPassword, () => undefined);
+    await resetDb();
 
     pool = new Pool({ connectionString: appUrl });
     // register two researchers through the 'auth' role, as the signup endpoint will

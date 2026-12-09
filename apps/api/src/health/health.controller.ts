@@ -1,6 +1,8 @@
 import { Controller, Get, ServiceUnavailableException } from '@nestjs/common';
+import { Public } from '../auth/decorators';
 import { DbService } from '../db/db.service';
 
+@Public()
 @Controller('health')
 export class HealthController {
   constructor(private readonly db: DbService) {}
