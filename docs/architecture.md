@@ -25,7 +25,7 @@ Super admin ────────┴─> Auth + egalik guard ─> Tahlil va e
 ## Talablar
 
 - **Rollar:** bitta super admin va ko'p tadqiqotchi. Tadqiqotchi faqat o'z so'rovnomalarini yaratadi va kuzatadi. Super admin foydalanuvchilarni bloklaydi, umumiy statistika va tizim holatini ko'radi.
-- **Har kim o'z savollari:** konstruktorda savol, tur, variantlar, majburiylik, bo'lim va ko'rsatish sharti (skip logic). Tillar: uz, ru, en, kr.
+- **Har kim o'z savollari:** konstruktorda savol, tur, variantlar, majburiylik, bo'lim va ko'rsatish sharti (skip logic). Tillar: uz, ru, en, kaa (qoraqalpoq).
 - **Kanal so'rovnoma bo'yicha:** Telegram bot, web forma yoki ikkalasi. Javoblar bir jadvalga `channel` belgisi bilan tushadi.
 - **Anonimlik:** ism, telefon, username, IP saqlanmaydi. Takroriy javob HMAC xesh bilan to'siladi. Dashboardda k-anonimlik (n < 5 yashiriladi).
 - **Universal monitoring:** KPI, funnel, savol grafiklari, crosstab, sifat flaglari, eksport har qanday so'rovnomada avtomatik.
@@ -100,7 +100,7 @@ Deploy: Docker Compose, Nginx, HTTPS, kunlik `pg_dump`.
 | Tarif | Hozir bepul; `plans` jadvali va limit tekshiruvi bitta joyda, to'lov keyin |
 | Skip logic | v1 da oddiy "ko'rsatish sharti" |
 | Server | Mahalliy server faqat bepul bo'lsa; aks holda xorijiy arzon VPS |
-| Tillar | uz, ru, en, kr |
+| Tillar | uz, ru, en, qoraqalpoq (kodda ISO kodi `kaa`) |
 
 ## Bosqichli reja
 
