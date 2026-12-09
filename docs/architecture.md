@@ -110,4 +110,4 @@ Deploy: Docker Compose, Nginx, HTTPS, kunlik `pg_dump`.
 4. Kanallar: dvigatel, Telegram bot, web forma.
 5. Monitoring.
 6. Tahlil va eksport.
-7. Pilot.
+7. Pilot: [pilot.md](pilot.md).

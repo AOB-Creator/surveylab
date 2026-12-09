@@ -1,9 +1,11 @@
 # Usage (from the repository root):
 #   cp .env.example .env   # then set real passwords and secrets
 #   docker compose -f infra/docker-compose.yml --env-file .env up --build
+# Pilot deployment guide (server, DNS, bot, backups): docs/pilot.md
 services:
   postgres:
     image: postgres:16-alpine
+    restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
@@ -26,21 +28,41 @@ services:
 
   api:
     build: { context: .., dockerfile: apps/api/Dockerfile }
+    restart: unless-stopped
     environment:
       DATABASE_URL: postgres://surveylab_app:${APP_DB_PASSWORD}@postgres:5432/${POSTGRES_DB}
       RESPONDENT_HASH_SECRET: ${RESPONDENT_HASH_SECRET}
       JWT_SECRET: ${JWT_SECRET}
-      APP_URL: ${APP_URL}
+      APP_URL: https://${DOMAIN:-localhost}
       COOKIE_SECURE: ${COOKIE_SECURE:-true}
       SMTP_URL: ${SMTP_URL:-}
       MAIL_FROM: ${MAIL_FROM:-}
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
       TELEGRAM_WEBHOOK_SECRET: ${TELEGRAM_WEBHOOK_SECRET:-}
       API_PORT: 3000
+    # Reached from outside only through the web service; this port is for checks on the server itself.
     ports:
-      - "${API_PORT:-3000}:3000"
+      - "127.0.0.1:${API_PORT:-3000}:3000"
     depends_on:
       migrate: { condition: service_completed_successfully }
 
+  # Web app + /api reverse proxy + automatic HTTPS (infra/Caddyfile)
+  web:
+    build: { context: .., dockerfile: apps/web/Dockerfile }
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - api
+
 volumes:
   pgdata:
+  caddy_data:
+  caddy_config:
