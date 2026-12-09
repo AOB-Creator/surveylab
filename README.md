@@ -56,6 +56,24 @@ signs out that whole session family).
 | `GET /api/admin/users` | super admin | `?status=active\|blocked\|pending` |
 | `PATCH /api/admin/users/:id` | super admin | `{status: "active" \| "blocked"}`; a block takes effect at once |
 
+## Survey builder API
+
+Signed-in researchers only; each sees and changes only their own surveys (enforced by RLS).
+
+| Route | Notes |
+| --- | --- |
+| `GET /api/surveys` | own surveys with response counts |
+| `POST /api/surveys` | `{title, slug?, languages, channels, consentText, settings, questions?}`; `questions` imports a definition |
+| `GET / PATCH / DELETE /api/surveys/:id` | delete only while the survey has no responses |
+| `GET /api/surveys/:id/questions?version=draft\|live` | draft falls back to the live questions |
+| `PUT /api/surveys/:id/questions` | `{questions}` replaces the draft; editing a published survey opens a new version |
+| `POST /api/surveys/:id/publish` | needs every text in every survey language |
+| `POST /api/surveys/:id/status` | `{status: "live" \| "closed"}` |
+| `GET /api/surveys/:id/definition` | portable JSON (`surveylab/v1`) |
+
+Question and option ids are UUIDs made by the builder and kept across versions, so answers to the same
+question can be compared between versions. Skip-logic conditions refer to these ids.
+
 Sign-in endpoints allow 5 requests a minute per client address; client addresses are kept only in memory.
 
 The API connects as `surveylab_app`, a role that does not own the tables and cannot bypass RLS.
