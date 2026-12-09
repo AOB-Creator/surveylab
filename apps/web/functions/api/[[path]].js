@@ -1,8 +1,8 @@
 /**
  * Cloudflare Pages Function: relays /api/* to the API server, so the app and the API share one
  * origin and the SameSite=Strict auth cookies work. Settings (Pages > Settings > Variables):
- *   API_ORIGIN    https://api.<your-ip>.sslip.io   (the VM behind Caddy)
- *   PROXY_SECRET  the same random value as PROXY_SECRET in the VM's .env
+ *   API_ORIGIN    the API: https://api.<your-ip>.sslip.io (VM behind Caddy) or https://<project>.vercel.app
+ *   PROXY_SECRET  the same random value as PROXY_SECRET on the API side (VM .env or Vercel)
  */
 export async function onRequest({ request, env }) {
   if (!env.API_ORIGIN || !env.PROXY_SECRET) return new Response('API is not configured', { status: 503 });
