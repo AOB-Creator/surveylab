@@ -5,6 +5,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Client } from 'pg';
+import { migrationDatabaseUrl } from '../src/db/database-url';
 
 /** apps/api/migrations, from scripts/ (ts-node) or from dist/scripts/ (compiled). */
 function migrationsDir(): string {
@@ -46,9 +47,9 @@ export async function migrate(connectionString: string, appPassword?: string, lo
 }
 
 if (require.main === module) {
-  const url = process.env.MIGRATION_DATABASE_URL;
+  const url = migrationDatabaseUrl();
   if (!url) {
-    console.error('MIGRATION_DATABASE_URL is not set');
+    console.error('MIGRATION_DATABASE_URL (or DATABASE_URL_UNPOOLED) is not set');
     process.exit(1);
   }
   migrate(url, process.env.APP_DB_PASSWORD).catch((err) => {
