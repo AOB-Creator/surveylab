@@ -12,6 +12,7 @@ import { DbModule } from './db/db.module';
 import { HealthController } from './health/health.controller';
 import { MailService } from './mail/mail.service';
 import { EngineService } from './engine/engine.service';
+import { ConfigController } from './public/config.controller';
 import { PublicController } from './public/public.controller';
 import { SurveysController } from './surveys/surveys.controller';
 import { SurveysService } from './surveys/surveys.service';
@@ -24,7 +25,7 @@ import { TelegramService } from './telegram/telegram.service';
     // Client addresses are used only in memory for rate limiting and are never stored.
     ThrottlerModule.forRoot([{ name: 'default', limit: 120, ttl: 60_000 }]),
   ],
-  controllers: [HealthController, AuthController, AdminController, SurveysController, PublicController, TelegramController, AnalyticsController],
+  controllers: [HealthController, AuthController, AdminController, SurveysController, PublicController, TelegramController, AnalyticsController, ConfigController],
   providers: [
     { provide: APP_CONFIG, useFactory: () => loadConfig() },
     MailService,

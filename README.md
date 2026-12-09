@@ -11,11 +11,12 @@ Architecture: [docs/architecture.md](docs/architecture.md).
 ```
 apps/api        NestJS API (PostgreSQL with Row-Level Security)
   migrations/   SQL migrations, applied in name order
+apps/web        Angular dashboard, survey builder and respondent web form (/s/:slug)
 packages/core   Question types, answer validation and skip logic (zod), shared by API, bot and web form
 infra/          docker-compose
 ```
 
-Planned next: `apps/web` (Angular researcher dashboard), `apps/form` (respondent web form), the bot module.
+Run the web app with `pnpm --filter @surveylab/web start` (see `apps/web/README.md`).
 
 ## Local development
 
