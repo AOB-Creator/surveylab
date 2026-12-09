@@ -185,6 +185,11 @@ describe.skipIf(!hasTestDb)('respondent channels', () => {
       delete process.env.TELEGRAM_BOT_TOKEN;
     });
 
+    it('publishes the bot username for t.me links', async () => {
+      const res = await request(app.getHttpServer()).get('/api/public/config').expect(200);
+      expect(res.body).toEqual({ telegramBot: 'surveylab_test_bot' });
+    });
+
     it('runs a respondent from the deep link to the thank-you message', async () => {
       const payload = `${slug}_tgchannel`;
       await say(`/start ${payload}`, [{ type: 'bot_command', offset: 0, length: 6 }]);
