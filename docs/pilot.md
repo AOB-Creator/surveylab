@@ -21,10 +21,11 @@ sudo ufw allow OpenSSH && sudo ufw allow 80,443/tcp && sudo ufw allow 443/udp &&
 ```bash
 sudo git clone https://github.com/AOB-Creator/surveylab.git /opt/surveylab
 cd /opt/surveylab
-sudo cp .env.example .env && sudo chmod 600 .env
+sudo infra/init-env.sh survey.example.uz     # .env: domen, barcha parol va kalitlar tasodifiy yaratiladi
+sudo nano .env                              # SMTP_URL va TELEGRAM_BOT_TOKEN ni qo'shing
 ```
 
-`.env` da albatta o'zgartiring:
+`.env` dagi qiymatlar (skript ko'pini o'zi to'ldiradi):
 
 | O'zgaruvchi | Qiymat |
 | --- | --- |
