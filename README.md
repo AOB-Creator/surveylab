@@ -102,6 +102,33 @@ TELEGRAM_BOT_TOKEN=... TELEGRAM_WEBHOOK_SECRET=... PUBLIC_API_URL=https://api.ex
   node apps/api/dist/scripts/set-telegram-webhook.js
 ```
 
+## Monitoring and analysis API
+
+Signed-in owner (or super admin) of the survey only. Answers from every published version are mapped onto
+the latest version by stable question and option keys.
+
+| Route | Returns |
+| --- | --- |
+| `GET /api/surveys/:id/analytics/summary` | started, completed, completion rate, median time, quality flags, by channel / source / language, daily counts |
+| `GET /api/surveys/:id/analytics/funnel` | per question: reached, answered, stopped here |
+| `GET /api/surveys/:id/analytics/questions` | per question by type: option counts and %, scale distribution, mean / median / sd / quartiles, number histogram, text samples, dates by month |
+| `GET /api/surveys/:id/analytics/crosstab?row=&col=` | contingency table, row %, chi-square (p, Cramér's V) or Spearman's rho |
+| `GET /api/surveys/:id/responses?page=&pageSize=` | response list with time, flags and exclusion |
+| `PATCH /api/surveys/:id/responses/:responseId` | `{excluded}`: keep a response out of analysis without deleting it |
+| `GET /api/surveys/:id/export?format=csv\|sps\|codebook&lang=` | wide CSV (UTF-8 BOM, single choice coded 1..n, multi as 0/1 columns), SPSS syntax that reads it, JSON codebook |
+
+Filters on every route: `status=completed|all` (default completed), `channel`, `source`, `lang`,
+`from` / `to` (YYYY-MM-DD, UTC), `includeExcluded=true`, and `f=<questionId>:<optionId>` (repeatable, ANDed).
+
+- **k-anonymity**: a question or cross-table with fewer than `k` answers is returned as `suppressed`,
+  and cross-table cells between 1 and k-1 come back as `null`. `k` is the survey's `settings.kAnonymity` (default 5).
+  Exports are not masked: they are the researcher's own data.
+- **Quality flags**, set when a response completes: `speeder` (under 30% of `settings.expectedMinutes`, or of
+  the median time once 10 responses are in), `straight_lining` (4+ scale answers all the same),
+  `gibberish` (text that looks like keyboard mashing).
+- Chi-square is skipped when either side is multiple choice (a respondent can fall into several cells);
+  `lowExpectedShare` above 0.2 means the test is unreliable.
+
 Sign-in endpoints allow 5 requests a minute per client address; client addresses are kept only in memory.
 
 The API connects as `surveylab_app`, a role that does not own the tables and cannot bypass RLS.

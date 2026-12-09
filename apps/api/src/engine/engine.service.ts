@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import {
   isVisible,
   nextQuestion,
+  qualityFlags,
   validateAnswer,
   visibleQuestions,
   type AnswerValue,
@@ -16,6 +17,9 @@ import { rowsToQuestions, type OptionRow, type QuestionRow } from '../surveys/su
 
 export type Channel = 'telegram' | 'web';
 
+/** Completed responses needed before their median time is used for the speeder check. */
+const MIN_FOR_MEDIAN = 10;
+
 export interface LiveSurvey {
   id: string;
   title: string;
@@ -23,6 +27,7 @@ export interface LiveSurvey {
   languages: string[];
   channels: string[];
   consentText: Record<string, string>;
+  settings: { expectedMinutes?: number; kAnonymity?: number };
   versionId: string;
   questions: Question[];
   /** questions.id (row id) by question key */
@@ -232,8 +237,27 @@ export class EngineService {
     // answers to questions that skip logic finally hid are not part of the response
     const hidden = questions.filter((q) => !isVisible(q.question, answers)).map((q) => q.rowId);
     if (hidden.length) await c.query(`DELETE FROM answers WHERE response_id = $1 AND question_id = ANY($2)`, [r.id, hidden]);
-    await c.query(`UPDATE responses SET status = 'completed', completed_at = now(), current_question = NULL WHERE id = $1`, [r.id]);
+    const flags = await this.flagsFor(c, survey, r, questions, answers);
+    await c.query(`UPDATE responses SET status = 'completed', completed_at = now(), current_question = NULL, flags = $2 WHERE id = $1`, [r.id, flags]);
     await c.query(`INSERT INTO events (response_id, survey_id, type) VALUES ($1, $2, 'complete')`, [r.id, survey.id]);
+  }
+
+  /**
+   * Data-quality flags. The speeder check compares with the survey's expected time, or else with the
+   * median time of the earlier completed responses once there are enough of them.
+   */
+  private async flagsFor(c: PoolClient, survey: LiveSurvey, r: ResponseRow, questions: { question: Question; rowId: string }[], answers: Answers) {
+    const { rows } = await c.query<{ duration: number; median: number | null; done: number }>(
+      `SELECT extract(epoch FROM now() - (SELECT started_at FROM responses WHERE id = $1))::float8 AS duration,
+              percentile_cont(0.5) WITHIN GROUP (ORDER BY extract(epoch FROM completed_at - started_at))::float8 AS median,
+              count(*)::int AS done
+       FROM responses WHERE survey_id = $2 AND status = 'completed'`,
+      [r.id, survey.id],
+    );
+    const { duration, median, done } = rows[0];
+    const expected = survey.settings.expectedMinutes ? survey.settings.expectedMinutes * 60 : done >= MIN_FOR_MEDIAN ? median : null;
+    const visible = questions.filter((q) => isVisible(q.question, answers)).map((q) => q.question);
+    return qualityFlags(visible, answers, duration, expected);
   }
 
   private async state(c: PoolClient, survey: LiveSurvey, r: ResponseRow): Promise<EngineState> {
@@ -308,9 +332,10 @@ export class EngineService {
       languages: string[];
       channels: string[];
       consent_text: Record<string, string>;
+      settings: LiveSurvey['settings'];
       version_id: string | null;
     }>(
-      `SELECT s.id, s.title, s.slug, s.languages, s.channels, s.consent_text,
+      `SELECT s.id, s.title, s.slug, s.languages, s.channels, s.consent_text, s.settings,
               (SELECT v.id FROM survey_versions v WHERE v.survey_id = s.id AND v.published_at IS NOT NULL ORDER BY v.version DESC LIMIT 1) AS version_id
        FROM surveys s WHERE s.slug = $1`,
       [slug],
@@ -325,6 +350,7 @@ export class EngineService {
       languages: s.languages,
       channels: s.channels,
       consentText: s.consent_text,
+      settings: s.settings ?? {},
       versionId: s.version_id,
       questions,
       rowIds,
