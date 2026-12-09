@@ -9,8 +9,12 @@ import { APP_CONFIG, loadConfig } from './config';
 import { DbModule } from './db/db.module';
 import { HealthController } from './health/health.controller';
 import { MailService } from './mail/mail.service';
+import { EngineService } from './engine/engine.service';
+import { PublicController } from './public/public.controller';
 import { SurveysController } from './surveys/surveys.controller';
 import { SurveysService } from './surveys/surveys.service';
+import { TelegramController } from './telegram/telegram.controller';
+import { TelegramService } from './telegram/telegram.service';
 
 @Module({
   imports: [
@@ -18,12 +22,14 @@ import { SurveysService } from './surveys/surveys.service';
     // Client addresses are used only in memory for rate limiting and are never stored.
     ThrottlerModule.forRoot([{ name: 'default', limit: 120, ttl: 60_000 }]),
   ],
-  controllers: [HealthController, AuthController, AdminController, SurveysController],
+  controllers: [HealthController, AuthController, AdminController, SurveysController, PublicController, TelegramController],
   providers: [
     { provide: APP_CONFIG, useFactory: () => loadConfig() },
     MailService,
     AuthService,
     SurveysService,
+    EngineService,
+    TelegramService,
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useClass: AuthGuard },
   ],

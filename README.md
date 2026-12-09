@@ -74,6 +74,34 @@ Signed-in researchers only; each sees and changes only their own surveys (enforc
 Question and option ids are UUIDs made by the builder and kept across versions, so answers to the same
 question can be compared between versions. Skip-logic conditions refer to these ids.
 
+## Respondent channels
+
+Both channels run through one engine (`apps/api/src/engine`): next question with skip logic, validation,
+back, resume, and completion. A respondent is stored only as `HMAC(RESPONDENT_HASH_SECRET, channel + survey + key)`,
+where the key is the Telegram user id or a random browser token; the raw value is never stored.
+
+**Web form API** (public, 60 requests/min per client):
+
+| Route | Body |
+| --- | --- |
+| `GET /api/public/s/:slug` | title, languages, consent text |
+| `POST /api/public/s/:slug/start` | `{token, lang?, source?}`; starting again resumes |
+| `POST /api/public/s/:slug/current` | `{token}` |
+| `POST /api/public/s/:slug/answer` | `{token, questionId, value}`; `value: null` skips an optional question |
+| `POST /api/public/s/:slug/back` | `{token}` |
+
+`token` is 32-128 random URL-safe characters the browser keeps (e.g. in localStorage).
+
+**Telegram bot**: one shared bot for every survey. Link: `https://t.me/<bot>?start=<slug>` or
+`?start=<slug>_<source>` to count where respondents came from. Flow: language, consent, then one question
+per message with buttons (choices, scales, multi-select with Done), typed answers for numbers, text and dates,
+Back and Skip. Set the webhook once per deployment:
+
+```bash
+TELEGRAM_BOT_TOKEN=... TELEGRAM_WEBHOOK_SECRET=... PUBLIC_API_URL=https://api.example.com \
+  node apps/api/dist/scripts/set-telegram-webhook.js
+```
+
 Sign-in endpoints allow 5 requests a minute per client address; client addresses are kept only in memory.
 
 The API connects as `surveylab_app`, a role that does not own the tables and cannot bypass RLS.

@@ -3,10 +3,10 @@
  * Same database requirements as rls.test.ts.
  */
 import type { INestApplication } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { asOwner, appUrl, hasTestDb, resetDb } from './db';
+import { createTestApp } from './app';
+import { asOwner, hasTestDb } from './db';
 
 let ip = 0;
 /** A fresh client address per call keeps the per-IP rate limit out of the way, except in the rate-limit test. */
@@ -29,19 +29,7 @@ describe.skipIf(!hasTestDb)('auth', () => {
   }
 
   beforeAll(async () => {
-    process.env.DATABASE_URL = appUrl;
-    process.env.JWT_SECRET = 'test-secret-that-is-long-enough-1234567890';
-    process.env.COOKIE_SECURE = 'false';
-    delete process.env.SMTP_URL;
-    await resetDb();
-    const { AppModule } = await import('../src/app.module');
-    const { setupApp } = await import('../src/setup');
-    const { MailService } = await import('../src/mail/mail.service');
-    const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
-    app = moduleRef.createNestApplication();
-    setupApp(app);
-    await app.init();
-    outbox = app.get(MailService).outbox;
+    ({ app, outbox } = await createTestApp());
   });
 
   afterAll(async () => {
