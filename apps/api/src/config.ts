@@ -16,7 +16,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     jwtSecret,
     accessTtlSeconds: Number(env.ACCESS_TTL_SECONDS ?? 15 * 60),
     refreshTtlDays: Number(env.REFRESH_TTL_DAYS ?? 30),
-    appUrl: (env.APP_URL ?? 'http://localhost:4200').replace(/\/$/, ''),
+    appUrl: (
+      env.APP_URL ??
+      (env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${env.VERCEL_PROJECT_PRODUCTION_URL}` : 'http://localhost:4200')
+    ).replace(/\/$/, ''),
     cookieSecure: env.COOKIE_SECURE !== 'false',
     smtpUrl: env.SMTP_URL || undefined,
     mailFrom: env.MAIL_FROM ?? 'SurveyLab <no-reply@localhost>',
