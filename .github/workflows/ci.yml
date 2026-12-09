@@ -29,3 +29,17 @@ jobs:
       - run: pnpm -r build
       - run: pnpm -r typecheck
       - run: pnpm -r test
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the API image
+        run: docker build -f apps/api/Dockerfile -t surveylab-api .
+      - name: Image starts and finds its migrations
+        run: docker run --rm surveylab-api sh -c 'ls dist/scripts/migrate.js migrations/001_init.sql && node -e "require(\"argon2\")"'
+      - name: Validate the Caddyfile
+        run: >
+          docker run --rm -v "$PWD/infra/Caddyfile:/etc/caddy/Caddyfile:ro"
+          -e API_DOMAIN=api.example.com -e ACME_EMAIL=ops@example.com -e PROXY_SECRET=test
+          caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile

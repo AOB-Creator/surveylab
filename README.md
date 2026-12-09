@@ -153,6 +153,8 @@ cp .env.example .env
 docker compose -f infra/docker-compose.yml --env-file .env up --build
 ```
 
+Production (Cloudflare Pages + one VM with PostgreSQL, API and Caddy for HTTPS): see [docs/deploy.md](docs/deploy.md).
+
 ## Languages
 
 Content and interface languages: `uz`, `ru`, `en`, `kaa` (Karakalpak, ISO 639-3).
