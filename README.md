@@ -160,6 +160,8 @@ certificate). Only ports 80 and 443 are public. `infra/backup.sh` takes a daily 
 Deploying the pilot on a server (DNS, super admin, Telegram webhook, backups and restore, pilot plan):
 [docs/pilot.md](docs/pilot.md).
 
+Alternative production setup (Cloudflare Pages + one VM with PostgreSQL, API and Caddy for HTTPS): see [docs/deploy.md](docs/deploy.md).
+
 ## Languages
 
 Content and interface languages: `uz`, `ru`, `en`, `kaa` (Karakalpak, ISO 639-3).

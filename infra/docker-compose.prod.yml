@@ -1,0 +1,66 @@
+# Production on one VM (e.g. Oracle Cloud Always Free, ARM): PostgreSQL + API + Caddy (HTTPS).
+#   cp .env.example .env    # fill in every value, see docs/deploy.md
+#   docker compose -f infra/docker-compose.prod.yml --env-file .env up -d --build
+# PostgreSQL is not published to the internet; only Caddy listens on 80/443.
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./backups:/backups
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      retries: 10
+
+  migrate:
+    build: { context: .., dockerfile: apps/api/Dockerfile }
+    command: ["node", "dist/scripts/migrate.js"]
+    environment:
+      MIGRATION_DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD}
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    build: { context: .., dockerfile: apps/api/Dockerfile }
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://surveylab_app:${APP_DB_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      RESPONDENT_HASH_SECRET: ${RESPONDENT_HASH_SECRET}
+      JWT_SECRET: ${JWT_SECRET}
+      APP_URL: ${APP_URL}
+      COOKIE_SECURE: "true"
+      SMTP_URL: ${SMTP_URL:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_WEBHOOK_SECRET: ${TELEGRAM_WEBHOOK_SECRET:-}
+      PUBLIC_API_URL: https://${API_DOMAIN}
+      API_PORT: 3000
+    expose: ["3000"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      API_DOMAIN: ${API_DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL}
+      PROXY_SECRET: ${PROXY_SECRET}
+    volumes:
+      - ./Caddyfile.prod:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [api]
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:
