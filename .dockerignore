@@ -1,0 +1,11 @@
+# Docker build context is the repository root
+**/node_modules
+**/dist
+**/.angular
+**/coverage
+.git
+.env
+.env.*
+!.env.example
+backups
+*.log

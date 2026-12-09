@@ -8,6 +8,8 @@ html {
     typography: (plain-family: 'Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif', brand-family: 'Inter, system-ui, sans-serif'),
     density: -2,
   ));
+  // At density -2 Material hides the floating labels of filled form fields, leaving inputs unlabeled.
+  @include mat.form-field-density(-1);
   --sl-primary: var(--mat-sys-primary);
 }
 

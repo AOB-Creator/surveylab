@@ -49,8 +49,8 @@ Telegram ──https (webhook)────────────────�
    curl https://$(grep ^API_DOMAIN .env | cut -d= -f2)/api/health     # {"status":"ok","db":true}
    ```
 6. Daily backups: `crontab -e` and add
-   `15 3 * * * cd $HOME/surveylab && sh infra/backup.sh >> infra/backups/backup.log 2>&1`.
-   Copy `infra/backups/*.dump` off the VM now and then (restore: `pg_restore -c -d surveylab`).
+   `15 3 * * * cd $HOME/surveylab && COMPOSE_FILE=infra/docker-compose.prod.yml sh infra/backup.sh >> backups/backup.log 2>&1`.
+   Dumps go to `backups/` (14 days kept). Copy them off the VM now and then; restore steps: `docs/pilot.md`.
 
 Updates: `cd surveylab && sh infra/deploy.sh` (pulls, rebuilds, restarts; migrations run first).
 
@@ -69,7 +69,7 @@ Updates: `cd surveylab && sh infra/deploy.sh` (pulls, rebuilds, restarts; migrat
 ## Notes
 
 - Rate limits use the browser's address only when the call carries `PROXY_SECRET`; direct calls to the
-  VM are limited by their own address (see `infra/Caddyfile`).
+  VM are limited by their own address (see `infra/Caddyfile.prod`).
 - PostgreSQL is not exposed; only Caddy listens on 80/443.
 - Neon (free PostgreSQL) can replace the database container: point `DATABASE_URL` and the migration
   URL at Neon and drop the `postgres` service.

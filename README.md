@@ -13,7 +13,7 @@ apps/api        NestJS API (PostgreSQL with Row-Level Security)
   migrations/   SQL migrations, applied in name order
 apps/web        Angular dashboard, survey builder and respondent web form (/s/:slug)
 packages/core   Question types, answer validation and skip logic (zod), shared by API, bot and web form
-infra/          docker-compose
+infra/          docker-compose, Caddyfile (web + HTTPS), backup.sh
 ```
 
 Run the web app with `pnpm --filter @surveylab/web start` (see `apps/web/README.md`).
@@ -149,11 +149,18 @@ They drop and recreate the `public` schema of that database.
 ## Docker
 
 ```bash
-cp .env.example .env
+cp .env.example .env                       # set DOMAIN, passwords and secrets
 docker compose -f infra/docker-compose.yml --env-file .env up --build
 ```
 
-Production (Cloudflare Pages + one VM with PostgreSQL, API and Caddy for HTTPS): see [docs/deploy.md](docs/deploy.md).
+This runs PostgreSQL, the migrations, the API and `web`: Caddy serving the Angular app, proxying `/api` to the
+API on the same origin and getting an HTTPS certificate for `DOMAIN` automatically (`localhost` gets a local
+certificate). Only ports 80 and 443 are public. `infra/backup.sh` takes a daily `pg_dump`.
+
+Deploying the pilot on a server (DNS, super admin, Telegram webhook, backups and restore, pilot plan):
+[docs/pilot.md](docs/pilot.md).
+
+Alternative production setup (Cloudflare Pages + one VM with PostgreSQL, API and Caddy for HTTPS): see [docs/deploy.md](docs/deploy.md).
 
 ## Languages
 

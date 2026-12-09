@@ -55,7 +55,7 @@ services:
       ACME_EMAIL: ${ACME_EMAIL}
       PROXY_SECRET: ${PROXY_SECRET}
     volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./Caddyfile.prod:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
       - caddy_config:/config
     depends_on: [api]

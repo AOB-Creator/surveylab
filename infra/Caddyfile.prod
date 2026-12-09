@@ -1,0 +1,29 @@
+# HTTPS reverse proxy in front of the API. Caddy gets and renews a Let's Encrypt certificate for
+# API_DOMAIN by itself (ports 80 and 443 must be open). Without a domain of your own, use
+# api.<public-ip-with-dashes>.sslip.io, e.g. api.152-67-10-20.sslip.io.
+{
+	email {$ACME_EMAIL}
+}
+
+{$API_DOMAIN} {
+	encode gzip
+
+	# Calls relayed by the Cloudflare Pages Function carry the shared secret and the browser's
+	# address; only then is that address trusted for rate limiting.
+	@fromPages header X-Proxy-Secret {$PROXY_SECRET}
+	handle @fromPages {
+		reverse_proxy api:3000 {
+			header_up X-Forwarded-For {http.request.header.X-Client-IP}
+			header_up -X-Proxy-Secret
+			header_up -X-Client-IP
+		}
+	}
+
+	# Everything else (the Telegram webhook, direct calls) is rate-limited by its own address.
+	handle {
+		reverse_proxy api:3000 {
+			header_up X-Forwarded-For {remote_host}
+			header_up -X-Client-IP
+		}
+	}
+}
