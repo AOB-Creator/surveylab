@@ -29,6 +29,11 @@ services:
     environment:
       DATABASE_URL: postgres://surveylab_app:${APP_DB_PASSWORD}@postgres:5432/${POSTGRES_DB}
       RESPONDENT_HASH_SECRET: ${RESPONDENT_HASH_SECRET}
+      JWT_SECRET: ${JWT_SECRET}
+      APP_URL: ${APP_URL}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      SMTP_URL: ${SMTP_URL:-}
+      MAIL_FROM: ${MAIL_FROM:-}
       API_PORT: 3000
     ports:
       - "${API_PORT:-3000}:3000"

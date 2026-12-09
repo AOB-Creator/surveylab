@@ -30,6 +30,34 @@ pnpm -r build
 pnpm --filter @surveylab/api start         # GET http://localhost:3000/api/health
 ```
 
+Create the platform's super admin once (as the owner role):
+
+```bash
+SUPER_ADMIN_EMAIL=you@example.com SUPER_ADMIN_PASSWORD='a long passphrase' \
+  node apps/api/dist/scripts/create-super-admin.js
+```
+
+## Auth API
+
+All routes need a signed-in, active user unless noted. Sessions use two httpOnly cookies:
+`sl_access` (JWT, 15 min) and `sl_refresh` (opaque, 30 days, rotated on every refresh; reusing an old one
+signs out that whole session family).
+
+| Route | Who | Notes |
+| --- | --- | --- |
+| `POST /api/auth/register` | public | `{email, password, uiLanguage}`; always 202, sends a verification link |
+| `POST /api/auth/verify-email` | public | `{token}` |
+| `POST /api/auth/login` | public | `{email, password}`; locks for 15 min after 5 wrong passwords |
+| `POST /api/auth/refresh` | public | uses the refresh cookie |
+| `POST /api/auth/logout` | public | |
+| `POST /api/auth/forgot-password` | public | `{email}`; always 202 |
+| `POST /api/auth/reset-password` | public | `{token, password}`; signs out every session |
+| `GET /api/auth/me` | signed in | |
+| `GET /api/admin/users` | super admin | `?status=active\|blocked\|pending` |
+| `PATCH /api/admin/users/:id` | super admin | `{status: "active" \| "blocked"}`; a block takes effect at once |
+
+Sign-in endpoints allow 5 requests a minute per client address; client addresses are kept only in memory.
+
 The API connects as `surveylab_app`, a role that does not own the tables and cannot bypass RLS.
 Every query on tenant data runs inside `withContext(...)` (`apps/api/src/db/context.ts`), which sets
 `app.role`, `app.user_id` and `app.response_id` for that transaction only.
