@@ -12,6 +12,8 @@ export async function createTestApp() {
   process.env.DATABASE_URL = appUrl;
   process.env.JWT_SECRET = 'test-secret-that-is-long-enough-1234567890';
   process.env.COOKIE_SECURE = 'false';
+  process.env.RESPONDENT_HASH_SECRET = 'respondent-secret-for-tests-0123456789';
+  delete process.env.TELEGRAM_BOT_TOKEN;
   delete process.env.SMTP_URL;
   await resetDb();
   const { AppModule } = await import('../src/app.module');
@@ -38,4 +40,11 @@ export async function signedInAgent(
   const agent = request.agent(server);
   await agent.post('/api/auth/login').set('X-Forwarded-For', nextIp()).send({ email, password }).expect(200);
   return agent;
+}
+
+/** Creates and publishes a survey as the given researcher; returns its id and slug. */
+export async function publishedSurvey(agent: Awaited<ReturnType<typeof signedInAgent>>, body: object) {
+  const created = await agent.post('/api/surveys').send(body).expect(201);
+  await agent.post(`/api/surveys/${created.body.id}/publish`).expect(200);
+  return { id: created.body.id as string, slug: created.body.slug as string };
 }

@@ -1,0 +1,81 @@
+/** Bot interface texts. Karakalpak (kaa) texts are not written yet; kaa falls back to Uzbek. */
+const texts = {
+  uz: {
+    chooseLanguage: 'Tilni tanlang:',
+    consentYes: 'Roziman, boshlash',
+    consentNo: 'Rad etaman',
+    declined: "Tushunarli. Fikringizni o'zgartirsangiz, havolani qayta oching.",
+    back: '« Orqaga',
+    skip: "O'tkazib yuborish",
+    done: 'Tayyor',
+    completed: "Rahmat! Javoblaringiz anonim holda saqlandi.",
+    alreadyCompleted: "Siz bu so'rovnomani allaqachon to'ldirgansiz. Rahmat!",
+    notAvailable: "Bu so'rovnoma hozir mavjud emas.",
+    noSurvey: "Salom! So'rovnomani boshlash uchun tadqiqotchi bergan havolani oching.",
+    typeNumber: 'Javobni raqam bilan yozing.',
+    typeText: 'Javobingizni yozib yuboring.',
+    typeDate: 'Sanani YYYY-MM-DD ko\'rinishida yozing (masalan 2024-05-31).',
+    chooseAbove: 'Yuqoridagi tugmalardan birini tanlang.',
+    invalid: "Javob mos kelmadi, qaytadan urinib ko'ring.",
+    required: 'Bu savolga javob berish majburiy.',
+    tooFew: 'Kamida {n} ta variantni tanlang.',
+    tooMany: "Ko'pi bilan {n} ta variant tanlash mumkin.",
+    outOfRange: "Qiymat ruxsat etilgan oraliqda emas.",
+    stale: 'Bu tugma eskirgan.',
+  },
+  ru: {
+    chooseLanguage: 'Выберите язык:',
+    consentYes: 'Согласен(на), начать',
+    consentNo: 'Отказаться',
+    declined: 'Понятно. Если передумаете, откройте ссылку снова.',
+    back: '« Назад',
+    skip: 'Пропустить',
+    done: 'Готово',
+    completed: 'Спасибо! Ваши ответы сохранены анонимно.',
+    alreadyCompleted: 'Вы уже прошли этот опрос. Спасибо!',
+    notAvailable: 'Этот опрос сейчас недоступен.',
+    noSurvey: 'Здравствуйте! Чтобы начать опрос, откройте ссылку от исследователя.',
+    typeNumber: 'Напишите ответ числом.',
+    typeText: 'Напишите ваш ответ.',
+    typeDate: 'Напишите дату в формате ГГГГ-ММ-ДД (например 2024-05-31).',
+    chooseAbove: 'Выберите один из вариантов выше.',
+    invalid: 'Ответ не подходит, попробуйте ещё раз.',
+    required: 'На этот вопрос нужно ответить.',
+    tooFew: 'Выберите не меньше {n}.',
+    tooMany: 'Можно выбрать не больше {n}.',
+    outOfRange: 'Значение вне допустимого диапазона.',
+    stale: 'Эта кнопка устарела.',
+  },
+  en: {
+    chooseLanguage: 'Choose a language:',
+    consentYes: 'I agree, start',
+    consentNo: 'Decline',
+    declined: 'Understood. If you change your mind, open the link again.',
+    back: '« Back',
+    skip: 'Skip',
+    done: 'Done',
+    completed: 'Thank you! Your answers were saved anonymously.',
+    alreadyCompleted: 'You have already completed this survey. Thank you!',
+    notAvailable: 'This survey is not available right now.',
+    noSurvey: "Hello! To start a survey, open the link the researcher shared.",
+    typeNumber: 'Reply with a number.',
+    typeText: 'Type your answer.',
+    typeDate: 'Type the date as YYYY-MM-DD (e.g. 2024-05-31).',
+    chooseAbove: 'Choose one of the buttons above.',
+    invalid: "That answer doesn't fit, please try again.",
+    required: 'This question needs an answer.',
+    tooFew: 'Choose at least {n}.',
+    tooMany: 'Choose at most {n}.',
+    outOfRange: 'The value is outside the allowed range.',
+    stale: 'This button is out of date.',
+  },
+};
+
+export type TextKey = keyof (typeof texts)['uz'];
+
+export const LANGUAGE_NAMES: Record<string, string> = { uz: "O'zbekcha", ru: 'Русский', en: 'English', kaa: 'Qaraqalpaqsha' };
+
+export function t(lang: string | null | undefined, key: TextKey, vars: Record<string, string | number> = {}): string {
+  const table = (texts as Record<string, Record<TextKey, string>>)[lang ?? 'uz'] ?? texts.uz;
+  return table[key].replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? ''));
+}
